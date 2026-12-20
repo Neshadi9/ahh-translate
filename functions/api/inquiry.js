@@ -71,7 +71,11 @@ export async function onRequest({ request, env }) {
     })
     if (!response.ok) return respond(response.status === 429 ? 429 : 502, fallback)
     const result = await response.json()
-    if (result.ok !== true) return respond(502, fallback)
+    // Formspree's submission client also recognizes a "next" URL as confirmation.
+    const accepted = result && (result.ok === true || typeof result.next === 'string')
+    if (!accepted || result.ok === false || result.error || result.errors?.length) {
+      return respond(502, fallback)
+    }
     return respond(200, 'Inquiry submitted.')
   } catch {
     return respond(502, fallback)

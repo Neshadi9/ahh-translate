@@ -33,7 +33,7 @@ test('forwards only validated fields and preserves Ethiopic text', async t => {
 })
 
 test('native POST redirects without exposing the inquiry in the URL', async t => {
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ ok: true }))
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ next: '/thanks' }))
   const result = await submit({ brief: 'አ'.repeat(4000) }, { accept: 'text/html' })
   assert.equal(result.status, 303)
   assert.equal(result.headers.get('location'), '/thanks')
@@ -64,6 +64,7 @@ test('provider errors, throttling, unexpected responses and timeouts preserve fa
   const send = t.mock.method(globalThis, 'fetch')
   for (const [mock, status] of [
     [() => Response.json({ ok: false }), 502],
+    [() => Response.json({ next: '/error', error: 'Submission rejected' }), 502],
     [() => new Response('error', { status: 429 }), 429],
     [() => new Response('check your browser'), 502],
     [() => { throw new Error('timeout') }, 502],
