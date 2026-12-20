@@ -29,6 +29,7 @@ test('forwards only validated fields and preserves Ethiopic text', async t => {
   assert.equal(endpoint, 'https://formspree.io/f/testid')
   assert.equal(options.method, 'POST')
   assert.equal(options.redirect, 'manual')
+  assert.equal(options.headers.Referer, origin + '/')
   const { brief, ...rest } = fields
   assert.deepEqual(JSON.parse(options.body), { ...rest, message: brief })
 })

@@ -37,8 +37,9 @@ function reply(request, status, message) {
 export async function onRequest({ request, env }) {
   const respond = (code, message) => reply(request, code, message)
   if (request.method !== 'POST') return respond(405, 'Please use the inquiry form.')
+  const site = new URL(request.url).origin
   const origin = request.headers.get('Origin')
-  if (origin && origin !== new URL(request.url).origin) return respond(403, 'Please use the inquiry form.')
+  if (origin && origin !== site) return respond(403, 'Please use the inquiry form.')
   if (!/^application\/x-www-form-urlencoded(?:;|$)/i.test(request.headers.get('Content-Type') || '')) {
     return respond(415, invalid)
   }
@@ -64,7 +65,12 @@ export async function onRequest({ request, env }) {
   try {
     const response = await fetch(`https://formspree.io/f/${id}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        // Formspree uses the referring site for domain checks. Exclude visitor query strings.
+        Referer: site + '/',
+      },
       body: JSON.stringify({ name, email, service, languages, message }),
       // Workers supports manual redirects. Reject 3xx below without forwarding the inquiry.
       redirect: 'manual',

@@ -8,7 +8,9 @@ The project uses Node.js 22, static pages and a single Pages Function at `/api/i
 1. Create a [Formspree form](https://formspree.io/) with email notifications going to
    `ezrayit@gmail.com`. Verify that inbox. Copy only the ID after `https://formspree.io/f/`
    from the integration tab. Use a form that accepts JSON submissions without an interactive
-   CAPTCHA or browser-only domain restriction. The Pages Function forwards valid inquiries.
+   CAPTCHA. The Pages Function includes the site's origin as the referrer. If you enable
+   **Restrict to Domain** in Formspree, enter the production hostname (for example,
+   `ahh-translate.pages.dev`) without a protocol or path.
 2. Put the project in a GitHub or GitLab repository. Include `src/`, `functions/`,
    `test/`, `build.js`, `package.json`, `wrangler.jsonc` and `.gitignore`. The build creates
    `dist/` from scratch on a clean checkout. Keep local environment files private.
@@ -28,8 +30,9 @@ The project uses Node.js 22, static pages and a single Pages Function at `/api/i
    `FORMSPREE_FORM_ID` with the ID from step 1. Redeploy after setting it. For previews,
    leave it unset or use a separate test form. Without it, inquiries return a delivery
    warning and visitors can still contact Ezra by email or WhatsApp.
-5. Open the assigned Pages address. Submit a short test inquiry, check the Formspree inbox
-   and Gmail, and confirm Reply uses the visitor’s address. Check `/amharic#number-converter`,
+5. Open the assigned Pages address. Submit a short test inquiry, check Formspree’s Inbox
+   and Spam tabs and Gmail, and confirm Reply uses the visitor’s address. Formspree can
+   accept a submission and filter it before sending a notification. Check `/amharic#number-converter`,
    `/privacy`, a missing page and `/sitemap.xml` on the live hostname.
 
 The project name is a proposed address. If it is taken, change `name` in `wrangler.jsonc`
