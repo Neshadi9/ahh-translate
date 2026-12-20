@@ -28,6 +28,7 @@ test('forwards only validated fields and preserves Ethiopic text', async t => {
   const [endpoint, options] = send.mock.calls[0].arguments
   assert.equal(endpoint, 'https://formspree.io/f/testid')
   assert.equal(options.method, 'POST')
+  assert.equal(options.redirect, 'manual')
   const { brief, ...rest } = fields
   assert.deepEqual(JSON.parse(options.body), { ...rest, message: brief })
 })
@@ -65,6 +66,7 @@ test('provider errors, throttling, unexpected responses and timeouts preserve fa
   for (const [mock, status] of [
     [() => Response.json({ ok: false }), 502],
     [() => Response.json({ next: '/error', error: 'Submission rejected' }), 502],
+    [() => Response.redirect('https://example.org/other', 307), 502],
     [() => new Response('error', { status: 429 }), 429],
     [() => new Response('check your browser'), 502],
     [() => { throw new Error('timeout') }, 502],

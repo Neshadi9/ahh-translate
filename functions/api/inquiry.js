@@ -66,7 +66,8 @@ export async function onRequest({ request, env }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ name, email, service, languages, message }),
-      redirect: 'error',
+      // Workers supports manual redirects. Reject 3xx below without forwarding the inquiry.
+      redirect: 'manual',
       signal: AbortSignal.timeout(10000),
     })
     if (!response.ok) return respond(response.status === 429 ? 429 : 502, fallback)
