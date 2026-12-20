@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.verification/
+.font-helper/
+.font-tools/
+.wrangler/
+.dev.vars*
+.env*
+*.zip
+*.log
